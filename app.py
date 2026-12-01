@@ -171,7 +171,7 @@ with plan_tab:
                     height=420, margin=dict(l=10, r=10, t=50, b=10),
                     legend=dict(orientation="h", y=-0.2),
                 )
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
                 st.caption("Halving the MDE roughly quadruples the sample size (n ∝ 1/MDE²).")
 
     with st.expander("🎯 How to pick an MDE"):
@@ -296,7 +296,7 @@ def results_panel(n_a, conv_a, n_b, conv_b, r_alpha, r_two_sided, planned_n, pla
             xaxis_title="Relative lift (%)", height=220, showlegend=False,
             margin=dict(l=10, r=10, t=50, b=10),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     if abs_ci:
         st.caption(
             f"Absolute difference: {(p_b - p_a) * 100:+.2f} pp "
@@ -384,6 +384,6 @@ with srm_tab:
         ])
         fig.update_layout(barmode="group", height=320, yaxis_title="Users",
                           margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h"))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption(f"Strict threshold (p < {SRM_THRESHOLD}) because SRM checks run on every test; "
                    "a 0.05 cut-off would cry wolf too often.")
