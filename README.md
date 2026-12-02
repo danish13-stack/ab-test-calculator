@@ -179,7 +179,7 @@ python --version
 ### Step 2: Get the code
 
 ```powershell
-git clone <this-repo-url>
+git clone https://github.com/danish13-stack/ab-test-calculator.git
 cd ab-test-calculator
 ```
 
