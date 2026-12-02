@@ -1,5 +1,7 @@
 # 🧪 A/B Test Calculator
 
+**🚀 Try it live: [ab-test-calculator-danish130.streamlit.app](https://ab-test-calculator-danish130.streamlit.app/)**
+
 **Plan an A/B test, read its results, and avoid the classic mistakes. No statistics degree needed.**
 
 This is Week 1 of my Martech build series. It has two parts:
