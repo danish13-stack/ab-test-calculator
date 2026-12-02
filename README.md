@@ -52,52 +52,50 @@ the gap you see is **bigger than noise** usually produces.
 
 ## 2. What the calculator does
 
-The app has three tabs, one for each stage of a test.
+When you open the app you'll see:
 
-### 📐 Tab 1: Plan a test (*before* you start)
+- **A one-minute guide** at the top: why use it, how to use it in 3 steps, and what data you need (with a sign-up page example).
+- **A jargon buster** in the sidebar, explaining every term in plain English.
+- **Three tabs, in the order you use them.** The numbers already filled in are a worked example.
 
-**Question it answers:** *"How many users do I need, and how long will the test take?"*
+Every input has a **?** tooltip explaining it. The statistics settings (significance, power and so on) are tucked under
+**⚙️ Advanced settings**; leave them as they are if you're unsure.
 
-You enter:
+### ① Plan your test (*before* you start)
+
+**Question it answers:** *"How many visitors do I need, and how long will the test take?"*
 
 | Input | What it means | Example |
 |---|---|---|
-| Baseline conversion rate | How your page converts today | 5% |
-| Minimum detectable effect (MDE) | The smallest improvement worth finding | 10% better (relative) or +0.5 points (absolute) |
-| Significance level (α) | How often you're willing to be fooled by luck | 0.05 = 1 in 20 |
-| Power | How often you want to catch a real improvement | 80% |
-| One- or two-sided | Check only "is B better?" or "is B better *or* worse?" | Two-sided (safer) |
-| Number of arms | How many versions, including the original | 2 (A and B) |
-| Daily traffic | Eligible visitors per day, all groups combined | 5,000 |
+| Your conversion rate today | What share of visitors convert now | 5% |
+| Smallest improvement worth detecting | The smallest gain worth shipping (also called the MDE) | 10% better |
+| Visitors per day | Visitors to the page you're testing, all versions combined | 5,000 |
 
-You get back:
+You get a plain-English answer, e.g. *"Show each version to 31,218 visitors… run the test for 2 full weeks"*,
+plus a chart showing how the visitors needed grow as the improvement you look for gets smaller, and a guide to
+choosing that improvement.
 
-- **Users per arm** and **total users** needed
-- **Test duration** in days, rounded up to full weeks (so every weekday is included)
-- A **power curve**: a chart showing how the number of users you need grows as the effect you want to detect gets smaller
-- Warnings if the test is **under a week** (too short to cover weekly patterns) or **over 8 weeks** (results get muddied by seasonality and returning users)
-- A short guide on **how to pick an MDE**
+### ② Check the split (*while it runs*)
 
-### 📊 Tab 2: Read results (*after* the test)
+**Question it answers:** *"Did each version get the share of visitors I planned?"*
+
+If you planned 50/50 but got 10,000 vs 9,000 visitors, something is probably broken: a redirect bug, bots filtered
+unevenly, or tracking that fails on one version (a **Sample Ratio Mismatch**, or SRM). A coloured card says
+*"The split looks fine"* or *"The split looks broken"*, and what to do next.
+
+### ③ Read your results (*after* the test)
 
 **Question it answers:** *"Did B really win?"*
 
-You enter users and conversions for each group. You get:
+Enter visitors and conversions for A and B. The **verdict card comes first**:
 
-- Each group's **conversion rate** and the **lift** (how much better or worse B did)
-- The **p-value**, which tells you how likely a gap this big is from luck alone
-- A **confidence interval**: a believable range for the true effect, shown as a chart
-- A **plain-English verdict**, for example *"B beats A"*, *"B is worse"* or *"No significant difference, but that's not proof of no effect"*
-- **Automatic warnings** if you're checking early (peeking) or if the traffic split looks broken
+- ✅ **B wins:** the new version is better, and here's by how much
+- ⛔ **B loses:** the new version is worse
+- 🤷 **No clear winner:** the gap could be luck, which isn't proof B does nothing
 
-### ⚖️ Tab 3: SRM check (*during and after*)
-
-**Question it answers:** *"Did the traffic split actually work?"*
-
-If you planned 50/50 but got 10,000 vs 9,000 users, something is probably broken: a redirect bug, bots being filtered
-unevenly, or tracking that fails on one version. This is called a **Sample Ratio Mismatch (SRM)**, and it makes
-the test's result untrustworthy. The tab tests whether your observed split matches the plan and shows
-expected vs. actual counts in a chart.
+Each card ends with **what to do next**. Below it: both conversion rates, a chart of the best guess and likely range,
+and automatic warnings if you're checking too early or the split looks broken. The z-score, p-value and confidence
+intervals are under **🔬 Details for the stats-minded**.
 
 ---
 
