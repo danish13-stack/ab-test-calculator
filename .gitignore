@@ -5,3 +5,6 @@ venv/
 .pytest_cache/
 .streamlit/secrets.toml
 .claude/worktrees/
+
+# Part 2: dataset is downloaded by the notebook
+part 2/data/
