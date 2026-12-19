@@ -10,6 +10,8 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
+import tracking
+
 try:
     import stats
 except ImportError:
@@ -17,8 +19,37 @@ except ImportError:
 
 st.set_page_config(page_title="A/B Test Calculator", page_icon="🧪", layout="wide")
 
+
+# ---------------------------------------------------------------------------
+# Event tracking (Week 3). Off unless TRACKING_ENDPOINT is set in Streamlit secrets,
+# so local runs send nothing.
+# ---------------------------------------------------------------------------
+def _tracking_endpoint():
+    try:
+        return st.secrets.get("TRACKING_ENDPOINT")
+    except Exception:  # no secrets file
+        return None
+
+
+TRACKING_ENDPOINT = _tracking_endpoint()
+tracker = tracking.streamlit_tracker(TRACKING_ENDPOINT, title="A/B Test Calculator")
+tracker.track_once("page", "Page Viewed", {"path": "/", "title": "A/B Test Calculator", "page_type": "calculator"})
+tracker.track_once("opened", "Calculator Opened", {"entry_point": tracker.entry_point})
+
 SRM_THRESHOLD = 0.001  # conventional cut-off: SRM checks run on every test, so be strict
 REPO_URL = "https://github.com/danish13-stack/ab-test-calculator"
+
+
+def repo_link():
+    """The GitHub link, through the collector's tracked redirect when tracking is on.
+
+    A markdown link can't run code when clicked, so the collector records
+    "Notebook Clicked" and then forwards the visitor to GitHub.
+    """
+    if not TRACKING_ENDPOINT or "/v1/batch" not in TRACKING_ENDPOINT:
+        return REPO_URL
+    base = TRACKING_ENDPOINT.rsplit("/v1/batch", 1)[0]
+    return f"{base}/v1/r/ab_calculator_github?pmt_aid={tracker.anonymous_id}&pmt_sid={tracker.session_id}"
 
 
 class NotReady(Exception):
@@ -99,7 +130,7 @@ with st.sidebar:
         "**Works for** any yes/no result: sign-ups, purchases, clicks, email opens, users who stay.\n\n"
         "**Not for** amounts like revenue per user or time on page."
     )
-    st.markdown(f"[Code and full guide on GitHub]({REPO_URL})")
+    st.markdown(f"[Code and full guide on GitHub]({repo_link()})")
 
 # ---------------------------------------------------------------------------
 # Header + onboarding
@@ -218,6 +249,13 @@ with plan_tab:
             n_per_arm = None
 
         if n_per_arm is not None:
+            # Fires when the visitor changes the inputs, not for the pre-filled example.
+            tracker.track_change(
+                "plan", "Sample Size Calculated",
+                {"baseline_rate": float(baseline), "mde": float(mde), "mde_type": mde_type, "alpha": float(alpha),
+                 "power": float(power), "sample_size_per_arm": int(math.ceil(n_per_arm))},
+                inputs=(baseline, mde_type, mde, daily_traffic, alpha, power, two_sided, int(n_arms)),
+            )
             total = n_per_arm * n_arms
             days = math.ceil(total / daily_traffic)
             run_days = max(days, 7)
@@ -404,9 +442,11 @@ def results_panel(n_a, conv_a, n_b, conv_b, r_alpha, r_two_sided, planned_n, pla
         )
 
     # Split guardrail: a broken split invalidates the comparison.
+    srm_broken = False
     try:
         _, srm_p = call("srm_check", [n_a, n_b], [1 - planned_split_b, planned_split_b])
         if srm_p < SRM_THRESHOLD:
+            srm_broken = True
             share_b = n_b / (n_a + n_b)
             st.error(
                 f"**The split looks broken.** B got {share_b:.1%} of visitors instead of the planned "
@@ -464,6 +504,18 @@ def results_panel(n_a, conv_a, n_b, conv_b, r_alpha, r_two_sided, planned_n, pla
             "this doesn't prove B makes no difference. If that range includes improvements you'd care "
             "about, the test needed more visitors: check ① Plan your test.",
         )
+
+    if srm_broken:
+        verdict = "srm_failed"
+    elif significant:
+        verdict = "significant_win" if lift > 0 else "significant_loss"
+    else:
+        verdict = "inconclusive"
+    tracker.track_change(
+        "results", "Test Result Analyzed",
+        {"verdict": verdict, "srm_detected": srm_broken, "p_value": float(p_value), "total_n": int(n_a + n_b)},
+        inputs=(n_a, conv_a, n_b, conv_b, r_alpha, r_two_sided, planned_n, planned_split_b),
+    )
 
     m1, m2, m3 = st.columns(3)
     m1.metric("A converts", fmt_pct(p_a))
